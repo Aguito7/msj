@@ -12,6 +12,7 @@ const timeZone = process.env.APP_TIME_ZONE || "America/Argentina/Buenos_Aires";
 
 app.use(helmet());
 app.use(express.json({ limit: "10kb" }));
+app.use(express.static(path.join(__dirname, "public"), { index: false, dotfiles: "deny" }));
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "code.html"));
