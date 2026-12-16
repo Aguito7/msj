@@ -194,7 +194,7 @@ app.post("/api/appointments", appointmentLimiter, async (req, res) => {
         `Día: ${dateLabel}`,
         `Horario: ${appointment.time}`,
         "",
-        "Si necesitás modificarlo, comunicate directamente con el consultorio."
+        "Conservá este correo como comprobante de la confirmación."
       ].join("\n")
     });
 
@@ -218,7 +218,7 @@ app.post("/api/appointments", appointmentLimiter, async (req, res) => {
   } catch (error) {
     console.error("No se pudieron enviar los correos de confirmación.", error);
     return res.status(502).json({
-      error: "No pudimos completar el envío de los correos. El turno no se confirmó; intentá nuevamente o comunicate con el consultorio."
+      error: "No pudimos completar el envío de los correos. El turno no se confirmó; intentá nuevamente más tarde."
     });
   }
 });

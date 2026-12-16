@@ -22,6 +22,7 @@
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     body {
       min-width: 320px;
@@ -134,6 +135,35 @@
       border-radius: 12px;
       background: var(--white);
       box-shadow: 0 14px 40px rgb(0 0 0 / 28%);
+    }
+
+    .confirmation {
+      grid-column: 1 / -1;
+      display: grid;
+      min-height: 48vh;
+      align-content: center;
+      justify-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .confirmation-check {
+      display: grid;
+      width: 88px;
+      height: 88px;
+      place-items: center;
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      background: #102217;
+      color: var(--green);
+      font-size: 56px;
+      line-height: 1;
+    }
+
+    .confirmation h1 {
+      max-width: 100%;
+      font-size: clamp(28px, 4vw, 38px);
+      letter-spacing: -.025em;
     }
 
     .form-heading {
@@ -281,14 +311,14 @@
 </head>
 <body>
   <header class="page topbar">
-    <a class="brand" href="/" aria-label="Turnos de atención, inicio">
+    <a class="brand" id="new-appointment" href="/" aria-label="Turnos de atención, solicitar otro turno">
       <span class="brand-mark" aria-hidden="true">+</span>
       Turnos de atención
     </a>
   </header>
 
   <main class="page">
-    <section class="intro" aria-labelledby="page-title">
+    <section class="intro" id="intro" aria-labelledby="page-title">
       <p class="eyebrow">Solicitud de turno</p>
       <h1 id="page-title">Tu próximo turno, sin complicaciones.</h1>
       <p class="intro-copy">Completá tus datos y elegí cuándo querés atenderte. No necesitás crear una cuenta.</p>
@@ -298,9 +328,9 @@
       </aside>
     </section>
 
-    <section class="form-card" aria-labelledby="form-title">
+    <section class="form-card" id="form-card" aria-labelledby="form-title">
       <h2 class="form-heading" id="form-title">Solicitá tu turno</h2>
-      <p class="form-description">Al enviar el formulario, recibirás un correo de confirmación y los datos del turno también serán enviados al consultorio.</p>
+      <p class="form-description">Al enviar el formulario, recibirás un correo de confirmación y los datos del turno también llegarán por correo.</p>
 
       <form id="appointment-form">
         <fieldset>
@@ -348,10 +378,15 @@
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
       </form>
     </section>
+
+    <section class="confirmation" id="confirmation" aria-live="polite" aria-labelledby="confirmation-title" hidden>
+      <span class="confirmation-check" aria-hidden="true">✓</span>
+      <h1 id="confirmation-title" tabindex="-1">Tu turno fue confirmado.</h1>
+    </section>
   </main>
 
-  <footer class="page">
-    Tus datos se usan para gestionar el turno y enviar los correos de confirmación. Si tenés dudas, comunicate directamente con el consultorio.
+  <footer class="page" id="page-footer">
+    Tus datos se usan para gestionar el turno y enviar los correos de confirmación.
   </footer>
 
   <script src="/appointment.js" defer></script>
