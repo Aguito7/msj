@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7f4">
+  <meta name="theme-color" content="#080b09">
   <meta name="description" content="Solicitá tu turno de atención de forma simple, sin crear una cuenta.">
   <title>Solicitar un turno</title>
   <style>
     :root {
-      color-scheme: light;
-      --ink: #20312e;
-      --muted: #64736e;
-      --line: #dce5df;
-      --green: #176b58;
-      --green-dark: #105544;
-      --paper: #f5f7f4;
-      --white: #fff;
+      color-scheme: dark;
+      --ink: #eef5f0;
+      --muted: #a0b0a7;
+      --line: #263b30;
+      --green: #48c58e;
+      --green-dark: #32a978;
+      --paper: #080b09;
+      --white: #111713;
       --serif: Georgia, "Times New Roman", serif;
       font-family: "Segoe UI", Arial, sans-serif;
       font-synthesis: none;
@@ -60,16 +60,12 @@
       width: 34px;
       height: 34px;
       place-items: center;
+      border: 1px solid #28543e;
       border-radius: 50%;
-      background: #e2eee8;
+      background: #14251b;
       color: var(--green);
       font-family: sans-serif;
       font-size: 19px;
-    }
-
-    .top-note {
-      color: var(--muted);
-      font-size: 13px;
     }
 
     main {
@@ -114,10 +110,10 @@
       gap: 12px;
       margin-top: 29px;
       padding: 15px;
-      border: 1px solid #d6e5dc;
+      border: 1px solid #28543e;
       border-radius: 8px;
-      background: #edf4ef;
-      color: var(--green-dark);
+      background: #101a14;
+      color: #b6e4c9;
       font-size: 13px;
       line-height: 1.55;
     }
@@ -134,10 +130,10 @@
 
     .form-card {
       padding: clamp(22px, 4vw, 36px);
-      border: 1px solid var(--line);
+      border: 1px solid #294435;
       border-radius: 12px;
       background: var(--white);
-      box-shadow: 0 14px 40px rgb(34 55 47 / 5%);
+      box-shadow: 0 14px 40px rgb(0 0 0 / 28%);
     }
 
     .form-heading {
@@ -187,7 +183,7 @@
     label {
       display: block;
       margin-bottom: 6px;
-      color: #394a45;
+      color: #d2e0d7;
       font-size: 12px;
       font-weight: 600;
     }
@@ -196,20 +192,20 @@
       width: 100%;
       min-height: 43px;
       padding: 10px 11px;
-      border: 1px solid #d5ded8;
+      border: 1px solid #35483c;
       border-radius: 5px;
       outline: none;
-      background: #fff;
+      background: #0b100d;
       color: var(--ink);
       font-size: 14px;
       transition: border-color .16s ease, box-shadow .16s ease;
     }
 
-    input::placeholder { color: #9aa59f; }
+    input::placeholder { color: #82948a; }
 
     input:focus {
       border-color: var(--green);
-      box-shadow: 0 0 0 3px rgb(23 107 88 / 12%);
+      box-shadow: 0 0 0 3px rgb(72 197 142 / 16%);
     }
 
     .form-hint {
@@ -240,7 +236,7 @@
     }
 
     .submit-button:focus-visible {
-      outline: 3px solid #94b5a8;
+      outline: 3px solid #8addb3;
       outline-offset: 3px;
     }
 
@@ -256,8 +252,8 @@
       line-height: 1.5;
     }
 
-    .form-status[data-state="success"] { color: #176b43; }
-    .form-status[data-state="error"] { color: #a33131; }
+    .form-status[data-state="success"] { color: #75dda4; }
+    .form-status[data-state="error"] { color: #ff9a9a; }
 
     footer {
       padding: 19px 0 26px;
@@ -277,7 +273,6 @@
 
     @media (max-width: 450px) {
       .topbar { min-height: 65px; }
-      .top-note { max-width: 135px; text-align: right; }
       .fields { grid-template-columns: 1fr; gap: 13px; }
       .field-wide { grid-column: auto; }
       .form-card { padding: 22px 18px; }
@@ -290,7 +285,6 @@
       <span class="brand-mark" aria-hidden="true">+</span>
       Turnos de atención
     </a>
-    <span class="top-note">Atención simple, sin registrarte</span>
   </header>
 
   <main class="page">
@@ -300,7 +294,7 @@
       <p class="intro-copy">Completá tus datos y elegí cuándo querés atenderte. No necesitás crear una cuenta.</p>
       <aside class="availability" aria-label="Disponibilidad de turnos">
         <span class="availability-icon" aria-hidden="true">◷</span>
-        <span><strong>Disponibilidad 24/7</strong>Podés solicitar un turno cualquier día y a cualquier hora, también para pacientes especiales.</span>
+        <span><strong>Disponibilidad 24/7</strong>Podés solicitar un turno cualquier día y a cualquier hora., para vos siempre estoy disponible ;)</span>
       </aside>
     </section>
 
@@ -336,7 +330,7 @@
           <div class="fields">
             <div class="field field-wide">
               <label for="specialist">Especialista</label>
-              <input id="specialist" name="specialist" type="text" autocomplete="off" maxlength="120" placeholder="Escribí el nombre del especialista" required>
+              <input id="specialist" name="specialist" type="text" autocomplete="off" maxlength="120" placeholder="Escribí el nombre del especialista que te va a atender" required>
             </div>
             <div class="field">
               <label for="date">Día</label>
