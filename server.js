@@ -2,7 +2,6 @@ require("dotenv").config();
 
 const express = require("express");
 const helmet = require("helmet");
-const nodemailer = require("nodemailer");
 const path = require("path");
 const { rateLimit } = require("express-rate-limit");
 
@@ -59,32 +58,85 @@ function cleanText(value, maxLength) {
   return value.trim().replace(/\s+/g, " ").slice(0, maxLength);
 }
 
-function buildMailer() {
-  const required = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "OWNER_EMAIL"];
+function gmailConfiguration() {
+  const required = [
+    "GMAIL_USER",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GOOGLE_REFRESH_TOKEN",
+    "OWNER_EMAIL"
+  ];
   const missing = required.filter((key) => !process.env[key]);
   if (missing.length) {
     return { error: `Falta configurar: ${missing.join(", ")}.` };
   }
 
-  const smtpPort = Number(process.env.SMTP_PORT || 587);
-  if (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535) {
-    return { error: "SMTP_PORT debe ser un puerto válido." };
+  return {
+    config: {
+      sender: process.env.GMAIL_USER,
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      refreshToken: process.env.GOOGLE_REFRESH_TOKEN
+    }
+  };
+}
+
+async function getGmailAccessToken(config) {
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: config.clientId,
+      client_secret: config.clientSecret,
+      refresh_token: config.refreshToken,
+      grant_type: "refresh_token"
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`Google OAuth rechazó la renovación del token (HTTP ${response.status}).`);
   }
 
-  return {
-    mailer: nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: smtpPort,
-      secure: process.env.SMTP_SECURE === "true",
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS
-      },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 20000
-    })
-  };
+  const result = await response.json();
+  if (typeof result.access_token !== "string" || !result.access_token) {
+    throw new Error("Google OAuth no devolvió un token de acceso válido.");
+  }
+
+  return result.access_token;
+}
+
+async function sendGmail(accessToken, sender, { to, replyTo, subject, text }) {
+  const headers = [
+    `From: ${sender}`,
+    `To: ${to}`,
+    ...(replyTo ? [`Reply-To: ${replyTo}`] : []),
+    `Subject: ${subject}`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64"
+  ];
+  const encodedBody = Buffer.from(text, "utf8").toString("base64");
+  const wrappedBody = encodedBody.match(/.{1,76}/g)?.join("\r\n") || "";
+  const mimeMessage = [...headers, "", wrappedBody].join("\r\n");
+  const rawMessage = Buffer.from(mimeMessage, "utf8")
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+  const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ raw: rawMessage })
+  });
+
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Gmail API rechazó el envío (HTTP ${response.status}): ${details.slice(0, 500)}`);
+  }
 }
 
 app.post("/api/appointments", appointmentLimiter, async (req, res) => {
@@ -115,15 +167,14 @@ app.post("/api/appointments", appointmentLimiter, async (req, res) => {
     });
   }
 
-  const { mailer, error: configurationError } = buildMailer();
-  if (!mailer) {
+  const { config, error: configurationError } = gmailConfiguration();
+  if (!config) {
     console.error(`Correo no configurado: ${configurationError}`);
     return res.status(503).json({
       error: "El envío de correos todavía no está configurado. No se confirmó el turno."
     });
   }
 
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
   const dateLabel = new Intl.DateTimeFormat("es-AR", {
     dateStyle: "long",
     timeZone: "UTC"
@@ -131,8 +182,8 @@ app.post("/api/appointments", appointmentLimiter, async (req, res) => {
   const patientName = `${appointment.firstName} ${appointment.lastName}`;
 
   try {
-    await mailer.sendMail({
-      from,
+    const accessToken = await getGmailAccessToken(config);
+    await sendGmail(accessToken, config.sender, {
       to: appointment.email,
       subject: "Confirmación de tu turno",
       text: [
@@ -147,8 +198,7 @@ app.post("/api/appointments", appointmentLimiter, async (req, res) => {
       ].join("\n")
     });
 
-    await mailer.sendMail({
-      from,
+    await sendGmail(accessToken, config.sender, {
       to: process.env.OWNER_EMAIL,
       replyTo: appointment.email,
       subject: `Nuevo turno confirmado: ${patientName}`,
